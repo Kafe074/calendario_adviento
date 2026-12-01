@@ -170,8 +170,7 @@ async function mostrarContenido(n, { datos: d, claveDia }) {
     cuerpo = `<div class="vale"><div class="tit">VALE POR</div><div class="nom">${esc(d.vale?.nombre)}</div>
       <p class="det">${esc(d.vale?.detalle)}</p>
       <div class="meta"><span>Canjeable con: ${esc(C.deQuien)}</span><span>Caduca: nunca</span></div></div>
-      ${d.texto ? `<div class="texto">${esc(d.texto)}</div>` : ''}
-      <div class="acciones"><a class="boton secundario" id="canjear" href="#" target="_blank" rel="noopener">Canjear por WhatsApp 💬</a></div>`;
+      ${d.texto ? `<div class="texto">${esc(d.texto)}</div>` : ''}`;
   } else if (d.tipo === 'reto') {
     cuerpo = `<div class="reto"><span class="icono">🎯</span>${esc(d.reto)}</div>
       ${d.texto ? `<div class="texto">${esc(d.texto)}</div>` : ''}
@@ -189,8 +188,6 @@ async function mostrarContenido(n, { datos: d, claveDia }) {
   $('#cerrar-contenido').onclick = cerrar;
   $('#volver').onclick = cerrar;
   $('#aceptar')?.addEventListener('click', (e) => { e.target.textContent = '¡Eso es! 🥳'; confeti(90); });
-  const canjear = $('#canjear');
-  if (canjear) canjear.href = `https://wa.me/?text=${encodeURIComponent(`Amor, quiero canjear mi vale del día ${n}: "${d.vale?.nombre}" 🎟️🤍`)}`;
   if (!ventana.open) ventana.showModal();
   caja.scrollTop = 0;
 
