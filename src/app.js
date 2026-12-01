@@ -17,7 +17,9 @@ function guardarEstado(e) {
 let estado = leerEstado(); // { "5": { r: "respuesta", t: "carta" } }
 
 // ---------- Fechas ----------
+let diaSimulado = C.vistaPrevia ? 24 : null;
 function hoy() {
+  if (diaSimulado) return new Date(C.anio, 11, diaSimulado, 12);
   const p = new URLSearchParams(location.search).get('hoy');
   if (C.dev && p) { const [a, m, d] = p.split('-').map(Number); return new Date(a, m - 1, d, 12); }
   return new Date();
@@ -93,6 +95,15 @@ function alPulsar(n, boton) {
   $('#respuesta').value = '';
   $('#mensaje-pregunta').textContent = '';
   $('#mensaje-pregunta').className = 'mensaje';
+  const pista = C.pistas?.[n];
+  const cajaPista = $('#pista');
+  if (cajaPista) {
+    cajaPista.hidden = !pista;
+    if (pista) {
+      cajaPista.innerHTML = `<strong>Vista previa (solo tú):</strong> ${esc(pista.pregunta)}<br>Respuestas: ${pista.respuestas.map(esc).join(' · ')}<br><button type="button" class="mini" id="rellenar">Rellenar respuesta</button>`;
+      $('#rellenar').onclick = () => { $('#respuesta').value = pista.respuestas[0]; };
+    }
+  }
   $('#ventana-pregunta').showModal();
   setTimeout(() => $('#respuesta').focus(), 50);
 }
@@ -151,7 +162,8 @@ async function mostrarContenido(n, { datos: d, claveDia }) {
   } else if (d.tipo === 'cancion') {
     const id = d.cancion?.youtube;
     cuerpo = `${d.cancion?.nombre ? `<p class="cancion-nombre">🎵 ${esc(d.cancion.nombre)}</p>` : ''}
-      ${id ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="Canción" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe></div>`
+      ${id && C.vistaPrevia ? `<a class="video vacia" href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}" target="_blank" rel="noopener">▶ Escuchar en YouTube<br><small>(en la web real se reproduce aquí mismo)</small></a>`
+      : id ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="Canción" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe></div>`
            : '<div class="video vacia">🎶 Pronto aquí nuestra canción</div>'}
       ${d.texto ? `<div class="texto">${esc(d.texto)}</div>` : ''}`;
   } else if (d.tipo === 'vale') {
@@ -273,6 +285,16 @@ $('#anio').textContent = C.anio;
 $('#para').textContent = C.paraQuien;
 $('#de').textContent = C.deQuien;
 document.title = `Para mi ${C.paraQuien} 🎄`;
+if (C.vistaPrevia) {
+  const barra = document.createElement('div');
+  barra.className = 'barra-previa';
+  barra.innerHTML = `<span>👀 Vista previa para ti</span>
+    <label>Simular día <select id="simular">${Array.from({ length: 24 }, (_, i) => `<option${i + 1 === 24 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+    <button type="button" class="mini" id="reiniciar">Cerrar todas</button>`;
+  document.body.prepend(barra);
+  $('#simular').onchange = (e) => { diaSimulado = Number(e.target.value); pintarCuadricula(); };
+  $('#reiniciar').onclick = () => { estado = {}; guardarEstado(estado); pintarCuadricula(); };
+}
 pintarCuadricula();
 // Actualizar si cambia el día con la página abierta
 setInterval(pintarCuadricula, 60 * 1000);

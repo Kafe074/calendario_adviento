@@ -1,4 +1,6 @@
+
 :root {
+  color-scheme: dark;
   --noche: #0f2a1f;
   --noche-2: #163a2b;
   --rojo: #b83232;
@@ -322,3 +324,22 @@ input[type=text]:focus { border-color: var(--oro); box-shadow: 0 0 0 4px rgba(24
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Vista previa ---------- */
+.barra-previa {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+  background: var(--oro); color: var(--noche); font-weight: 800; font-size: .9rem;
+}
+.barra-previa select { font: inherit; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--noche); background: var(--crema); color: var(--noche); }
+.mini {
+  font: inherit; font-weight: 800; font-size: .82rem; cursor: pointer;
+  padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit;
+}
+.pista {
+  background: #fff3cf; border: 1px dashed var(--oro); border-radius: 10px;
+  padding: 10px 12px; margin: 12px 0 0; font-size: .9rem; color: var(--tinta) !important; text-align: left;
+}
+.pista .mini { margin-top: 8px; color: var(--rojo); }
+a.video.vacia { text-decoration: none; }

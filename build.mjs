@@ -7,6 +7,7 @@ import path from 'node:path';
 import { normalizar, aBase64, derivarClave, importarClaveDia } from './src/cripto.js';
 
 const DEV = process.argv.includes('--dev');
+const PREVIA = process.argv.includes('--preview');
 const RAIZ = path.dirname(new URL(import.meta.url).pathname);
 const DIST = path.join(RAIZ, 'dist');
 const { config, dias } = await import(path.join(RAIZ, 'contenido', 'dias.mjs'));
@@ -70,6 +71,30 @@ for (const f of ['index.html', 'estilos.css', 'app.js', 'cripto.js', 'icono.svg'
   await cp(path.join(RAIZ, 'src', f), path.join(DIST, f));
 }
 await writeFile(path.join(RAIZ, 'contenido', 'PREGUNTAS.md'), chuleta.join('\n'));
+
+if (PREVIA) {
+  // Un único HTML autocontenido, con pistas visibles, para revisar el contenido (privado)
+  const pistas = Object.fromEntries(dias.map((d) => [d.dia, { pregunta: d.pregunta, respuestas: d.respuestas }]));
+  const datosPrevia = { ...publico, vistaPrevia: true, pistas };
+  const css = await readFile(path.join(RAIZ, 'src', 'estilos.css'), 'utf8');
+  const cripto = (await readFile(path.join(RAIZ, 'src', 'cripto.js'), 'utf8')).replace(/^export /gm, '');
+  const app = (await readFile(path.join(RAIZ, 'src', 'app.js'), 'utf8')).replace(/^import .*$/m, '');
+  const html = await readFile(path.join(RAIZ, 'src', 'index.html'), 'utf8');
+  const cuerpo = html.match(/<body>([\s\S]*)<\/body>/)[1]
+    .replace(/<script[\s\S]*?<\/script>/g, '');
+  const pagina = `<title>Calendario de Lulito</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>${css}</style>
+${cuerpo}
+<script>window.CALENDARIO = ${JSON.stringify(datosPrevia)};</script>
+<script type="module">${cripto}\n${app}</script>
+`;
+  await writeFile(path.join(RAIZ, 'contenido', 'vista-previa.html'), pagina);
+  console.log('✔ Vista previa en contenido/vista-previa.html');
+}
 
 console.log(`✔ Calendario generado en dist/ (${dias.length} días)${DEV ? ' [modo prueba]' : ''}`);
 console.log('✔ Chuleta de preguntas en contenido/PREGUNTAS.md');
