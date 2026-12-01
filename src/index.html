@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f2a1f">
+  <title>Calendario de Adviento</title>
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <canvas id="nieve" aria-hidden="true"></canvas>
+  <canvas id="confeti" aria-hidden="true"></canvas>
+
+  <div class="luces" aria-hidden="true"></div>
+
+  <header class="cabecera">
+    <p class="pre">Calendario de Adviento <span id="anio"></span></p>
+    <h1>Para mi <span id="para"></span></h1>
+    <p class="sub">Cada día una puertita nueva. Para abrirla, responde la pregunta que te mando por WhatsApp 💌</p>
+    <div class="cuenta" id="cuenta"></div>
+  </header>
+
+  <main>
+    <div class="cuadricula" id="cuadricula" aria-label="Puertas del calendario"></div>
+  </main>
+
+  <footer class="pie">Hecho con todo mi amor · <span id="de"></span> 🤍</footer>
+
+  <!-- Ventana: responder pregunta -->
+  <dialog class="ventana" id="ventana-pregunta">
+    <form method="dialog" class="caja caja-pregunta" id="form-pregunta">
+      <button class="cerrar" value="cerrar" aria-label="Cerrar" formnovalidate>✕</button>
+      <div class="numero-grande" id="pregunta-dia"></div>
+      <h2>¿Lista para abrirla?</h2>
+      <p>Escribe la respuesta a la pregunta de hoy que te mandé por WhatsApp.</p>
+      <input id="respuesta" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tu respuesta…" required>
+      <p class="mensaje" id="mensaje-pregunta" role="status"></p>
+      <button class="boton" id="boton-abrir" value="abrir">Abrir puertita 🎁</button>
+    </form>
+  </dialog>
+
+  <!-- Ventana: aviso (día bloqueado) -->
+  <dialog class="ventana" id="ventana-aviso">
+    <form method="dialog" class="caja caja-aviso">
+      <div class="emoji-grande" id="aviso-emoji">⏳</div>
+      <h2 id="aviso-titulo"></h2>
+      <p id="aviso-texto"></p>
+      <button class="boton">Okidoki</button>
+    </form>
+  </dialog>
+
+  <!-- Ventana: contenido del día -->
+  <dialog class="ventana" id="ventana-contenido">
+    <div class="caja caja-contenido" id="contenido"></div>
+  </dialog>
+
+  <script src="datos.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

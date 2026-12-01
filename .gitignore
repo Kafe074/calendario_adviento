@@ -1,0 +1,5 @@
+# Contenido privado (textos, respuestas y fotos sin cifrar)
+contenido/
+dist/
+node_modules/
+.vercel/
