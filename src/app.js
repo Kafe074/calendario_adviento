@@ -193,7 +193,7 @@ async function mostrarContenido(n, { datos: d, claveDia }) {
 
   if (d.tipo === 'foto' && d.foto) {
     try {
-      const enc = await (await fetch(d.foto.url)).json();
+      const enc = C.dias[n].foto || await (await fetch(d.foto.url, { cache: 'no-store' })).json();
       const bytes = await descifrar(claveDia, enc);
       if (urlFoto) URL.revokeObjectURL(urlFoto);
       urlFoto = URL.createObjectURL(new Blob([bytes], { type: d.foto.mime }));

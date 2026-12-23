@@ -2,7 +2,7 @@
 //   node build.mjs          -> versión para publicar
 //   node build.mjs --dev    -> permite probar otra fecha con ?hoy=2026-12-24
 import { mkdir, readFile, writeFile, rm, cp, access } from 'node:fs/promises';
-import { randomBytes, createHash } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { normalizar, aBase64, derivarClave, importarClaveDia } from './src/cripto.js';
 
@@ -25,6 +25,7 @@ await rm(DIST, { recursive: true, force: true });
 await mkdir(path.join(DIST, 'f'), { recursive: true });
 
 const salida = {};
+const fotos = {};
 const avisos = [];
 const chuleta = [`# Preguntas del calendario (PRIVADO, no se lo enseñes 🤫)\n`];
 
@@ -49,10 +50,10 @@ for (const d of dias) {
     const ruta = path.join(RAIZ, 'contenido', 'fotos', foto);
     if (await existe(ruta)) {
       const bytes = await readFile(ruta);
-      const nombre = createHash('sha256').update(randomBytes(16)).digest('hex').slice(0, 20) + '.bin';
+      // La foto va cifrada dentro de datos.js: así nunca se desincroniza con la página
       const enc = await cifrar(claveDia, bytes);
-      await writeFile(path.join(DIST, 'f', nombre), JSON.stringify(enc));
-      visible.foto = { url: `f/${nombre}`, mime: MIME[path.extname(foto).toLowerCase()] || 'image/jpeg' };
+      fotos[d.dia] = enc;
+      visible.foto = { mime: MIME[path.extname(foto).toLowerCase()] || 'image/jpeg' };
     } else {
       avisos.push(`Día ${d.dia}: falta la foto contenido/fotos/${foto} (se mostrará un marco vacío)`);
     }
@@ -60,7 +61,7 @@ for (const d of dias) {
   if (d.tipo === 'cancion' && !d.cancion?.youtube) avisos.push(`Día ${d.dia}: falta el enlace de la canción`);
 
   const datos = await cifrar(claveDia, new TextEncoder().encode(JSON.stringify(visible)));
-  salida[d.dia] = { sal: aBase64(sal), llaves, datos };
+  salida[d.dia] = { sal: aBase64(sal), llaves, datos, ...(fotos[d.dia] ? { foto: fotos[d.dia] } : {}) };
 
   chuleta.push(`**Día ${d.dia}** — ${pregunta}\n   Respuestas válidas: ${respuestas.join(' · ')}\n`);
 }
@@ -71,6 +72,9 @@ for (const f of ['index.html', 'estilos.css', 'app.js', 'cripto.js', 'icono.svg'
   await cp(path.join(RAIZ, 'src', f), path.join(DIST, f));
 }
 await writeFile(path.join(RAIZ, 'contenido', 'PREGUNTAS.md'), chuleta.join('\n'));
+await writeFile(path.join(DIST, 'vercel.json'), JSON.stringify({
+  headers: [{ source: '/(.*)', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }],
+}));
 
 if (PREVIA) {
   // Un único HTML autocontenido, con pistas visibles, para revisar el contenido (privado)

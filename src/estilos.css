@@ -97,7 +97,7 @@ h1 span { color: var(--oro-claro); }
 .cuenta:empty { display: none; }
 
 /* ---------- Cuadrícula de puertas ---------- */
-main { position: relative; z-index: 1; padding: 20px 16px 8px; }
+main { position: relative; z-index: 2; padding: 20px 16px 8px; }
 .cuadricula {
   max-width: 760px; margin: 0 auto;
   display: grid;
@@ -188,7 +188,7 @@ main { position: relative; z-index: 1; padding: 20px 16px 8px; }
 .puerta.abierta.hoy::after { display: none; }
 
 .pie {
-  position: relative; z-index: 1;
+  position: relative; z-index: 1; pointer-events: none;
   text-align: center; padding: 28px 16px 40px;
   font-family: 'Dancing Script', cursive; font-size: 1.4rem; color: var(--oro-claro);
 }
