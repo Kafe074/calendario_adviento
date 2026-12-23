@@ -72,9 +72,6 @@ for (const f of ['index.html', 'estilos.css', 'app.js', 'cripto.js', 'icono.svg'
   await cp(path.join(RAIZ, 'src', f), path.join(DIST, f));
 }
 await writeFile(path.join(RAIZ, 'contenido', 'PREGUNTAS.md'), chuleta.join('\n'));
-await writeFile(path.join(DIST, 'vercel.json'), JSON.stringify({
-  headers: [{ source: '/(.*)', headers: [{ key: 'Cache-Control', value: 'no-cache' }] }],
-}));
 
 if (PREVIA) {
   // Un único HTML autocontenido, con pistas visibles, para revisar el contenido (privado)
